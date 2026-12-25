@@ -28,7 +28,8 @@ Deployment always uses the ASK CLI `default` profile;
 Run `npm run skill:deploy` from `lambda/` to deploy both the Lambda and skill manifest. Deploying only
 the Lambda or interaction model does not enable the APL interface that an Echo Show needs to render
 the camera image. The command initializes ASK CLI's ignored project state from `SKILL_ID` and refuses
-to deploy if an existing state file targets a different skill.
+to deploy if an existing state file targets a different skill. It stages only the runtime files in
+`dist/lambda` for ASK CLI, so use it instead of running `ask deploy` directly.
 
 APL devices fetch images directly and require the image server to permit cross-origin requests. The DWD
 image server does not return a CORS header, so the skill exposes a restricted image proxy through the

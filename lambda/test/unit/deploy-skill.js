@@ -1,10 +1,10 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { expect } from 'chai';
 
-import { ensureAskState } from '../../scripts/deploy-skill.js';
+import { ensureAskState, stageSkillCode } from '../../scripts/deploy-skill.js';
 
 describe('skill deployment state', function () {
     let directory;
@@ -50,5 +50,26 @@ describe('skill deployment state', function () {
 
         expect(() => ensureAskState(statesFile, 'default', 'test-skill'))
             .to.throw('ASK profile default targets other-skill, not test-skill.');
+    });
+
+    it('stages only runtime files and clears stale ones', function () {
+        const source = join(directory, 'lambda');
+        const staging = join(directory, 'dist', 'lambda');
+        mkdirSync(join(source, 'test'), { recursive: true });
+        mkdirSync(staging, { recursive: true });
+        for (const name of ['.env', 'index.js', 'package.json', 'de-DE.json', 'event.json']) {
+            writeFileSync(join(source, name), '');
+        }
+        writeFileSync(join(staging, 'stale.js'), '');
+
+        stageSkillCode(source, staging);
+
+        expect(readdirSync(staging).sort()).to.deep.equal(['de-DE.json', 'index.js', 'package.json']);
+    });
+
+    it('points ASK CLI at the staged directory', function () {
+        const askResources = JSON.parse(readFileSync(new URL('../../../ask-resources.json', import.meta.url), 'utf8'));
+
+        expect(askResources.profiles.default.code.default.src).to.equal('./dist/lambda');
     });
 });
