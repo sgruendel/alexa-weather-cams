@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/sgruendel/alexa-weather-cams/actions/workflows/node.js.yaml/badge.svg?branch=master)](https://github.com/sgruendel/alexa-weather-cams/actions/workflows/node.js.yaml)
 [![Depfu](https://badges.depfu.com/badges/b8f06fe17133c715afb81c201937f472/count.svg)](https://depfu.com/github/sgruendel/alexa-weather-cams?project_id=33665)
-[![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)](mise.toml)
+[![Node.js 26](https://img.shields.io/badge/Node.js-26-339933?logo=nodedotjs&logoColor=white)](mise.toml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
 Alexa skill for DWD weather cameras. Camera names and exact synonyms come from
@@ -10,7 +10,7 @@ Alexa skill for DWD weather cameras. Camera names and exact synonyms come from
 APL devices show an image, camera name, and DWD attribution. Alexa app cards and voice-only responses
 are also supported.
 
-Run `mise install` from the repository root to install Node 24, matching the Lambda runtime in `ask-resources.json`.
+Run `mise install` from the repository root to install Node 26, matching the Lambda runtime in `ask-resources.json`.
 With Mise activated in your shell, run the following commands from `lambda/`:
 
 ```bash

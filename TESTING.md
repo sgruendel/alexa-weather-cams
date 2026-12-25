@@ -1,6 +1,6 @@
 # Testing Weather Cams
 
-Run `mise install` from the repository root to install Node 24, matching the Lambda runtime in `ask-resources.json`.
+Run `mise install` from the repository root to install Node 26, matching the Lambda runtime in `ask-resources.json`.
 Run the commands below from `lambda/` after `npm ci`.
 With Mise activated in your shell, run npm directly; otherwise prefix each command with `mise exec --`.
 
