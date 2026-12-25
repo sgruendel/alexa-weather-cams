@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 import { SKILL_ID } from '../config.js';
+import { copyRuntimeFiles } from './build-lambda-zip.js';
 
 const sourceFile = fileURLToPath(import.meta.url);
 
@@ -31,16 +32,31 @@ export function ensureAskState(statesFile, profile, skillId) {
     }
 }
 
+/** Replace the directory ASK CLI builds from with a fresh copy of the runtime files only. */
+export function stageSkillCode(lambdaDirectory, stagingDirectory) {
+    rmSync(stagingDirectory, { recursive: true, force: true });
+    mkdirSync(stagingDirectory, { recursive: true });
+    return copyRuntimeFiles(lambdaDirectory, stagingDirectory);
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === sourceFile) {
     const profile = 'default';
     const projectRoot = resolve(dirname(sourceFile), '../..');
     ensureAskState(resolve(projectRoot, '.ask/ask-states.json'), profile, SKILL_ID);
 
-    const result = spawnSync(
-        'ask',
-        ['deploy', '--profile', profile, ...process.argv.slice(2)],
-        { cwd: projectRoot, stdio: 'inherit' },
-    );
+    // Must match code.default.src in ask-resources.json. Removed afterwards so a bare `ask deploy` cannot ship stale code.
+    const stagingDirectory = resolve(projectRoot, 'dist/lambda');
+    let result;
+    try {
+        stageSkillCode(resolve(projectRoot, 'lambda'), stagingDirectory);
+        result = spawnSync(
+            'ask',
+            ['deploy', '--profile', profile, ...process.argv.slice(2)],
+            { cwd: projectRoot, stdio: 'inherit' },
+        );
+    } finally {
+        rmSync(stagingDirectory, { recursive: true, force: true });
+    }
 
     if (result.error) {
         throw result.error;

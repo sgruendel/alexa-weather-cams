@@ -61,4 +61,5 @@ typings/
 .next
 
 # Deployment artifacts
+/dist/
 .ask/
